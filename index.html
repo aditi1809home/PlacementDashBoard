@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to HireStream | SMVDU Placement Portal</title>
+    <style>
+        
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --text-main: #111827;
+            --text-muted: #4b5563;
+            --bg-glass: rgba(255, 255, 255, 0.9);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: #fff;
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        
+        nav {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -1px;
+        }
+
+       
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 80px 20px;
+            background: linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.8)), 
+                        url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=2000');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            margin-bottom: 20px;
+            line-height: 1.1;
+            font-weight: 800;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            width: 90%;
+            max-width: 1000px; 
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+       
+        .nav-buttons {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 60px;
+        }
+
+        .btn {
+            padding: 16px 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: white;
+            border: 2px solid #e2e8f0;
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            width: 90%;
+            max-width: 1400px; /* Large laptop width */
+            margin-top: 20px;
+        }
+
+        .feature-item {
+            background: var(--bg-glass);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+            text-align: left;
+        }
+
+        .feature-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-item h4 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .feature-item p {
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-bottom: 0;
+            line-height: 1.6;
+        }
+
+        
+        @media (max-width: 768px) {
+            .nav-buttons {
+                flex-direction: column;
+                width: 100%;
+                max-width: 300px;
+            }
+            .hero {
+                background-attachment: scroll; /* Better performance on mobile */
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">HireStream.</div>
+</nav>
+
+<div class="hero">
+    <h1>Empowering Careers at SMVDU</h1>
+    <p>
+        HireStream is the official all-in-one placement automation platform for Shri Mata Vaishno Devi University. 
+        We connect ambitious students with industry leaders through a streamlined, data-driven recruitment process 
+        that simplifies applications, tracking, and final selections.
+    </p>
+    
+    <div class="nav-buttons">
+        <button class="btn btn-primary" onclick="location.href='login.html'">Student/Company Login</button>
+        <button class="btn btn-outline" onclick="location.href='register.html'">Register Student/Company</button>
+    </div>
+
+    <div class="features-grid">
+        <div class="feature-item">
+            <h4>For Aspiring Students</h4>
+            <p>Access exclusive job drives, build professional profiles with our integrated resume tools, and receive instant notifications on your application status.</p>
+        </div>
+        <div class="feature-item">
+            <h4>For Global Recruiters</h4>
+            <p>Seamlessly post openings, filter candidates based on academic performance, and manage your entire campus recruitment cycle from a single dashboard.</p>
+        </div>
+        <div class="feature-item">
+            <h4>For Faculty & T&P Cell</h4>
+            <p>Analyze placement trends with real-time reporting, manage departmental data, and coordinate with companies to maximize student opportunities.</p>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

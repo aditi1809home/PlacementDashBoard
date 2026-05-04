@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate Offer | HireStream</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg-body: #f8fafc;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --white: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+
+        body { display: flex; background: var(--bg-body); min-height: 100vh; color: var(--text-main); }
+
+       
+        .sidebar {
+            width: 260px;
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .sidebar h2 { color: var(--primary); margin-bottom: 30px; font-size: 1.5rem; font-weight: 800; }
+
+        .sidebar a {
+            text-decoration: none;
+            color: var(--text-muted);
+            padding: 12px 16px;
+            border-radius: 8px;
+            transition: 0.3s;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .sidebar a:hover, .sidebar a.active {
+            background: #eff6ff;
+            color: var(--primary);
+        }
+
+        
+        .main { flex-grow: 1; margin-left: 260px; padding: 40px; display: flex; flex-direction: column; align-items: center;
+         background: linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.8)), 
+                        url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=2000');
+            background-size: cover; }
+
+        .form-container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--white);
+            padding: 32px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        h1 { font-size: 1.8rem; margin-bottom: 24px; font-weight: 700; align-self: flex-start; width: 100%; max-width: 600px; margin-left: auto; margin-right: auto; }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 14px; font-weight: 600; color: var(--text-main); margin-bottom: 8px; }
+
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            outline: none;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+
+        .btn {
+            padding: 14px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            border: none;
+            font-size: 14px;
+        }
+
+        .btn-primary { background: var(--primary); color: white; width: 100%; margin-top: 10px; }
+        .btn-primary:hover { background: #1d4ed8; }
+
+        .btn-outline { background: #f1f5f9; color: var(--text-main); margin-right: 10px; }
+
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 2px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border-top: 8px solid var(--primary);
+        }
+
+        .offer-paper {
+            line-height: 1.8;
+            color: #334155;
+            font-family: 'Georgia', serif;
+        }
+
+        .modal-footer { margin-top: 30px; display: flex; justify-content: flex-end; }
+
+        .offers-container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--white);
+            padding: 32px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            margin-top: 30px;
+        }
+
+        .offers-container h2 {
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .offer-item {
+            padding: 14px;
+            border-radius: 10px;
+            background: #f1f5f9;
+            margin-bottom: 12px;
+        }
+
+        .offer-item strong {
+            color: var(--primary);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>HireStream</h2>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="post-job.html">Post Job</a>
+    <a href="applicants.html">Applicants</a>
+    <a href="communication.html">Communication</a>
+    <a href="calendar.html">Calendar</a>
+    <a href="generate-offer.html" class="active">Generate Offer</a>
+    <a href="help.html">Help</a>
+</div>
+
+<div class="main">
+    <h1>Generate Offer Letter</h1>
+
+    <div class="form-container">
+        <div class="form-group">
+            <label>Select Candidate</label>
+            <select id="studentSelect"></select>
+        </div>
+
+        <div class="form-group">
+            <label>Job Title / Role</label>
+            <input type="text" id="role" placeholder="e.g. Software Engineer Intern">
+        </div>
+
+        <div class="form-group">
+            <label>Annual CTC (LPA)</label>
+            <input type="text" id="salary" placeholder="e.g. 12,00,000">
+        </div>
+
+        <div class="form-group">
+            <label>Joining Date</label>
+            <input type="date" id="joiningDate">
+        </div>
+
+        <button class="btn btn-primary" onclick="generateOffer()">Generate</button>
+    </div>
+    <div class="offers-container">
+    <h2>Offers Given</h2>
+    <div id="offerListContent"></div>
+</div>
+</div>
+
+
+
+<div class="modal" id="offerModal">
+    <div class="modal-content">
+        <div class="offer-paper" id="offerContent">
+            <div style="text-align: right; margin-bottom: 40px;">
+                <h2 style="color: var(--primary); font-family: 'Inter', sans-serif;">HireStream Portal</h2>
+                <p id="currentDate" style="font-size: 14px; color: var(--text-muted);"></p>
+            </div>
+            
+            <p>To,<br><strong id="outName">Candidate Name</strong></p>
+            <br>
+            <p><strong>Subject: Offer of Employment</strong></p>
+            <br>
+            <p id="offerBodyText"></p>
+            <br>
+            <p>We look forward to having you join our team and contribute to our mutual success.</p>
+            <br><br>
+            <p>Best Regards,<br><strong>The Recruitment Team</strong><br>HireStream Partner Company</p>
+        </div>
+        
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal()">Edit Details</button>
+            <button class="btn btn-primary" onclick="downloadOffer()" style="width: auto;">Download PDF (.txt)</button>
+        </div>
+    </div>
+</div>
+
+<script>
+async function loadCandidates() {
+    try {
+        const email = localStorage.getItem("userEmail");
+
+        const res = await fetch(`http://localhost:3000/candidates/${email}`);
+        const data = await res.json();
+
+        const select = document.getElementById("studentSelect");
+
+        if (!Array.isArray(data)) {
+            alert("Error loading candidates");
+            return;
+        }
+
+        select.innerHTML = "<option value=''>Select Candidate</option>";
+
+        data.forEach(c => {
+            select.innerHTML += `
+                <option value="${c.id}" data-job="${c.job_id}">
+                    ${c.student_name}
+                </option>
+            `;
+        });
+
+    } catch (err) {
+        console.error(err);
+        alert("Server error while loading candidates");
+    }
+}
+
+
+async function loadOffers() {
+    try {
+        const email = localStorage.getItem("userEmail");
+
+        const res = await fetch(`http://localhost:3000/offers/${email}`);
+        const data = await res.json();
+
+        const container = document.getElementById("offerListContent");
+        container.innerHTML = "";
+
+        
+        if (!Array.isArray(data) || data.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    No offers generated yet 
+                </div>
+            `;
+            return;
+        }
+
+        
+        data.forEach(o => {
+            container.innerHTML += `
+                <div class="offer-item">
+                    <strong>${o.student_name}</strong><br>
+                    ${o.role}<br>
+                    <small>Joining: ${formatDate(o.joining_date)}</small>
+                </div>
+            `;
+        });
+
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+
+async function generateOffer(){
+    const select = document.getElementById("studentSelect");
+
+    const applicant_id = select.value;
+    const job_id = select.options[select.selectedIndex]?.dataset.job;
+
+    const role = document.getElementById("role").value;
+    const salary = document.getElementById("salary").value;
+    const joining_date = document.getElementById("joiningDate").value;
+    const recruiter_email = localStorage.getItem("userEmail");
+
+    if(!applicant_id || !role || !joining_date){
+        alert("Please fill all details");
+        return;
+    }
+
+    try {
+        const res = await fetch("http://localhost:3000/generate-offer", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                job_id,
+                applicant_id,
+                recruiter_email,
+                role,
+                salary,
+                joining_date
+            })
+        });
+
+        const data = await res.json();
+
+        if(res.ok){
+            alert(data.message);
+
+            const name = select.options[select.selectedIndex].text;
+
+            document.getElementById("currentDate").innerText = new Date().toLocaleDateString();
+            document.getElementById("outName").innerText = name;
+
+            document.getElementById("offerBodyText").innerHTML = `
+                Dear ${name},<br><br>
+                Following our selection process, we offer you the role of 
+                <strong>${role}</strong> with CTC 
+                <strong>INR ${salary}</strong>.<br><br>
+                Joining Date: <strong>${formatDate(joining_date)}</strong>.
+            `;
+
+            document.getElementById("offerModal").style.display = "flex";
+
+            
+            loadOffers();
+
+        } else {
+            alert(data.message || "Error generating offer");
+        }
+
+    } catch (err) {
+        console.error(err);
+        alert("Server error");
+    }
+}
+
+
+function formatDate(dateStr){
+    const options = { year: 'numeric', month: 'long', day: 'numeric' };
+    return new Date(dateStr).toLocaleDateString(undefined, options);
+}
+
+
+function closeModal(){
+    document.getElementById("offerModal").style.display = "none";
+}
+
+
+function downloadOffer(){
+    let content = document.getElementById("offerContent").innerText;
+    let name = document.getElementById("outName").innerText;
+
+    let blob = new Blob([content], {type: "text/plain"});
+    let link = document.createElement("a");
+
+    link.href = URL.createObjectURL(blob);
+    link.download = `Offer_Letter_${name.replace(' ', '_')}.txt`;
+    link.click();
+}
+
+window.onload = () => {
+    loadCandidates();
+    loadOffers();
+};
+window.onclick = function(event) {
+    const modal = document.getElementById("offerModal");
+
+    if (event.target === modal) {
+        closeModal();
+    }
+};
+</script>
+
+</body>
+</html>

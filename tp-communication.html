@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HireStream Admin Communication</title>
+
+<style>
+:root {
+    --primary: #2563eb;
+    --bg: #f8fafc;
+    --border: #e2e8f0;
+    --text: #1e293b;
+}
+
+body {
+    margin: 0;
+    font-family: "Inter", sans-serif;
+    display: flex;
+    height: 100vh;
+    background: var(--bg);
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 260px;
+    background: white;
+    border-right: 1px solid var(--border);
+    padding: 20px;
+}
+
+.sidebar h2 {
+    color: var(--primary);
+    margin-bottom: 20px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 10px;
+    text-decoration: none;
+    color: #64748b;
+    border-radius: 6px;
+    margin-bottom: 6px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #eff6ff;
+    color: var(--primary);
+}
+
+/* MAIN */
+.main {
+    flex: 1;
+    display: flex;
+    background: linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.8)), 
+                        url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=2000');
+}
+
+/* USER LIST */
+.user-panel {
+    width: 300px;
+    border-right: 1px solid var(--border);
+    background: white;
+    display: flex;
+    flex-direction: column;
+}
+
+/* SEARCH */
+.search-box {
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.search-box input {
+    width: 100%;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+}
+
+/* USERS */
+.user-list {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.user {
+    padding: 12px;
+    cursor: pointer;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.user:hover {
+    background: #eff6ff;
+}
+
+.user.active {
+    background: #dbeafe;
+}
+
+/* CHAT */
+.chat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* HEADER */
+.chat-header {
+    padding: 15px;
+    border-bottom: 1px solid var(--border);
+    background: white;
+    font-weight: bold;
+}
+
+/* MESSAGES */
+.messages {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.msg {
+    padding: 10px;
+    border-radius: 10px;
+    max-width: 60%;
+}
+
+.sent {
+    background: var(--primary);
+    color: white;
+    margin-left: auto;
+}
+
+.received {
+    background: #e2e8f0;
+}
+
+/* INPUT */
+.input-area {
+    display: flex;
+    padding: 10px;
+    border-top: 1px solid var(--border);
+    background: white;
+}
+
+input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+}
+
+button {
+    margin-left: 10px;
+    padding: 10px 16px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>HireStream</h2>
+    <a href="admin.html">Dashboard</a>
+    <a href="students.html">Students</a>
+    <a href="verifications.html">Verification</a>
+    <a href="tp-communication.html" class="active">Communication</a>
+</div>
+
+<div class="main">
+
+    <!-- USER PANEL -->
+    <div class="user-panel">
+
+        <!-- SEARCH -->
+        <div class="search-box">
+            <input id="searchInput" placeholder="Search user..." onkeyup="filterUsers()">
+        </div>
+
+        <!-- USER LIST -->
+        <div class="user-list" id="userList"></div>
+    </div>
+
+    <!-- CHAT -->
+    <div class="chat">
+
+        <div class="chat-header" id="chatTitle">
+            Select a user to start chat
+        </div>
+
+        <div class="messages" id="messages"></div>
+
+        <div class="input-area">
+            <input id="msgInput" placeholder="Type message...">
+            <button onclick="sendMsg()">Send</button>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+let selectedUser = null;
+let allUsers = [];
+let interval;
+
+/* LOAD ALL USERS */
+async function loadUsers() {
+    const list = document.getElementById("userList");
+    list.innerHTML = "";
+
+    const companies = await fetch("http://localhost:3000/admin/companies").then(r => r.json());
+    const students = await fetch("http://localhost:3000/students").then(r => r.json());
+
+    allUsers = [];
+
+    companies.forEach(c => {
+        allUsers.push({
+            email: c.email,
+            name: c.Name + " (Company)"
+        });
+    });
+
+    students.forEach(s => {
+        allUsers.push({
+            email: s.email,
+            name: s.name + " (Student)"
+        });
+    });
+
+    renderUsers(allUsers);
+}
+
+/* RENDER USERS */
+function renderUsers(users) {
+    const list = document.getElementById("userList");
+    list.innerHTML = "";
+
+    users.forEach(u => {
+        const div = document.createElement("div");
+        div.className = "user";
+        div.innerText = u.name;
+
+        div.onclick = () => selectUser(u.email, u.name, div);
+
+        list.appendChild(div);
+    });
+}
+
+/* SEARCH */
+function filterUsers() {
+    const q = document.getElementById("searchInput").value.toLowerCase();
+
+    const filtered = allUsers.filter(u =>
+        u.name.toLowerCase().includes(q)
+    );
+
+    renderUsers(filtered);
+}
+
+/* SELECT USER */
+function selectUser(email, name, element) {
+    selectedUser = email;
+
+    document.querySelectorAll(".user").forEach(u => u.classList.remove("active"));
+    element.classList.add("active");
+
+    document.getElementById("chatTitle").innerText = name;
+
+    loadMessages();
+
+    clearInterval(interval);
+    interval = setInterval(loadMessages, 2000);
+}
+
+/* LOAD MESSAGES */
+async function loadMessages() {
+    if (!selectedUser) return;
+
+    const res = await fetch(`http://localhost:3000/messages/admin@hirestream.com/${selectedUser}`);
+    const data = await res.json();
+
+    const box = document.getElementById("messages");
+    box.innerHTML = "";
+
+    if (data.length === 0) {
+        box.innerHTML = "<p>No messages yet. Start conversation 👋</p>";
+        return;
+    }
+
+    data.forEach(m => {
+        const div = document.createElement("div");
+
+        if (m.sender_email === "admin@hirestream.com")
+            div.className = "msg sent";
+        else
+            div.className = "msg received";
+
+        div.innerText = m.message;
+
+        box.appendChild(div);
+    });
+
+    box.scrollTop = box.scrollHeight;
+}
+
+/* SEND MESSAGE */
+async function sendMsg() {
+    const input = document.getElementById("msgInput");
+    const text = input.value.trim();
+
+    if (!selectedUser || !text) return;
+
+    await fetch("http://localhost:3000/messages/send", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            sender_email: "admin@hirestream.com",
+            receiver_email: selectedUser,
+            message: text,
+            sender_role: "admin"
+        })
+    });
+
+    input.value = "";
+    loadMessages();
+}
+
+/* ENTER KEY */
+document.getElementById("msgInput").addEventListener("keypress", e => {
+    if (e.key === "Enter") sendMsg();
+});
+
+window.onload = loadUsers;
+
+</script>
+
+</body>
+</html>

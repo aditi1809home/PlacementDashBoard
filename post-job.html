@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post New Job | HireStream</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg-body: #f8fafc;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --white: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+
+        body { display: flex; background: var(--bg-body); min-height: 100vh; color: var(--text-main); }
+
+        
+        .sidebar {
+            width: 260px;
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .sidebar h2 { color: var(--primary); margin-bottom: 30px; font-size: 1.5rem; font-weight: 800; }
+
+        .sidebar a {
+            text-decoration: none;
+            color: var(--text-muted);
+            padding: 12px 16px;
+            border-radius: 8px;
+            transition: 0.3s;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .sidebar a:hover, .sidebar a.active {
+            background: #eff6ff;
+            color: var(--primary);
+        }
+
+        
+        .main { flex-grow: 1; margin-left: 260px; padding: 40px; 
+         background: linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.8)), 
+                        url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=2000');
+            background-size: cover;}
+
+        h1 { font-size: 1.8rem; margin-bottom: 24px; font-weight: 700; }
+
+        .card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 32px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            max-width: 900px;
+        }
+
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            outline: none;
+            font-size: 14px;
+            transition: 0.2s;
+            background: #fcfdfe;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            background: #fff;
+        }
+
+       
+        .tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .tag {
+            background: #eff6ff;
+            color: var(--primary);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid #dbeafe;
+        }
+
+        
+        .range-container { margin-top: 10px; }
+        .range-value { font-weight: 700; color: var(--primary); }
+
+        
+        .btn {
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            border: none;
+            font-size: 14px;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: #1d4ed8; }
+
+        .btn-outline { background: #f1f5f9; color: var(--text-main); margin-right: 12px; }
+
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 650px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .preview-header { border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 20px; }
+        .preview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; font-size: 14px; }
+        .preview-section { margin-bottom: 20px; line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>HireStream</h2>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="post-job.html" class="active">Post Job</a>
+    <a href="applicants.html">Applicants</a>
+    <a href="communication.html">Communication</a>
+    <a href="calendar.html">Calendar</a>
+    <a href="results.html">Results</a>
+    <a href="generate-offer.html">Generate Offer</a>
+    <a href="help.html">Help</a>
+</div>
+
+<div class="main">
+    <h1>Create New Job Posting</h1>
+
+    <div class="card">
+        <div class="form-grid">
+            <div>
+                <label>Job Title</label>
+                <input type="text" id="jobTitle" placeholder="e.g. Software Development Engineer">
+
+                <label style="margin-top: 20px;">Department</label>
+                <select id="department">
+                    <option>Engineering</option>
+                    <option>Product & Design</option>
+                    <option>Marketing</option>
+                    <option>Operations</option>
+                </select>
+
+                <label style="margin-top: 20px;">Employment Type</label>
+                <select id="employmentType">
+                    <option>Full Time</option>
+                    <option>Internship (6 Months)</option>
+                    <option>Part Time</option>
+                </select>
+
+                <label style="margin-top: 20px;">Application Deadline</label>
+                <input type="date" id="deadline">
+            </div>
+
+            <div>
+                <label>Work Location</label>
+                <input type="text" id="location" placeholder="e.g. Bangalore / Remote">
+
+                <label style="margin-top: 20px;">Experience Level</label>
+                <select id="experience">
+                    <option>Fresher / 0 Years</option>
+                    <option>1-2 Years</option>
+                    <option>3+ Years</option>
+                </select>
+
+                <div class="range-container" style="margin-top: 20px;">
+                    <label>Salary Package (LPA): <span class="range-value" id="salaryValue">8 LPA</span></label>
+                    <input type="range" min="3" max="60" value="8" id="salaryRange" style="padding: 0;">
+                </div>
+
+                <label style="margin-top: 20px;">No. of Vacancies</label>
+                <input type="number" id="vacancies" min="1" value="1">
+            </div>
+        </div>
+
+        <label>Required Skills (Press Enter to add)</label>
+        <input type="text" id="skillInput" placeholder="Java, Python, React...">
+        <div class="tag-container" id="skillsContainer"></div>
+
+        <label style="margin-top: 20px;">Job Description</label>
+        <textarea id="jobDescription" rows="5" placeholder="Highlight key responsibilities and expectations..."></textarea>
+
+        <label style="margin-top: 20px;">Eligibility Criteria</label>
+        <textarea id="eligibility" rows="3" placeholder="e.g. B.Tech CS/IT with 7.5+ CGPA, No Active Backlogs"></textarea>
+
+        <div style="margin-top: 30px; display: flex; justify-content: flex-end;">
+            <button class="btn btn-primary" onclick="previewJob()">Preview Listing</button>
+        </div>
+    </div>
+    <h2 style="margin-top:40px;">My Posted Jobs</h2>
+    <div id="myJobs"></div>
+</div>
+
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <div class="preview-header">
+            <h2 id="pTitle" style="color: var(--primary);">Job Title</h2>
+            <p id="pDept" style="color: var(--text-muted); font-size: 14px;">Engineering</p>
+        </div>
+        
+        <div class="preview-grid">
+            <div>📍 <span id="pLoc">Location</span></div>
+            <div>💼 <span id="pType">Full Time</span></div>
+            <div>💰 <span id="pSal">8 LPA</span></div>
+            <div>⏳ <span id="pExp">0 Years</span></div>
+        </div>
+
+        <div class="preview-section">
+            <strong>Description:</strong>
+            <p id="pDesc" style="font-size: 14px; margin-top: 5px;"></p>
+        </div>
+
+        <div class="preview-section">
+            <strong>Required Skills:</strong>
+            <div id="pSkills" class="tag-container"></div>
+        </div>
+
+        <div class="preview-section">
+            <strong>Eligibility:</strong>
+            <p id="pElig" style="font-size: 14px; margin-top: 5px; background: #fffbeb; padding: 10px; border-radius: 8px;"></p>
+        </div>
+
+        <div style="margin-top: 30px; display: flex; justify-content: flex-end;">
+            <button class="btn btn-outline" onclick="closeModal()">Back to Edit</button>
+            <button class="btn btn-primary" onclick="submitJob()">Submit for Approval</button>
+        </div>
+    </div>
+</div>
+<script>
+
+const salaryRange = document.getElementById("salaryRange");
+const salaryValue = document.getElementById("salaryValue");
+
+salaryRange.addEventListener("input", () => {
+    salaryValue.innerText = salaryRange.value + " LPA";
+});
+
+
+const skillInput = document.getElementById("skillInput");
+const skillsContainer = document.getElementById("skillsContainer");
+
+skillInput.addEventListener("keypress", (e) => {
+    if(e.key === "Enter"){
+        e.preventDefault();
+        const value = skillInput.value.trim();
+        if(value !== ""){
+            const tag = document.createElement("div");
+            tag.className = "tag";
+            tag.innerText = value;
+            tag.onclick = () => tag.remove();
+            skillsContainer.appendChild(tag);
+            skillInput.value = "";
+        }
+    }
+});
+
+
+function openModal(){ document.getElementById("modal").style.display = "flex"; }
+function closeModal(){ document.getElementById("modal").style.display = "none"; }
+
+
+
+function previewJob(){
+    document.getElementById("pTitle").innerText = document.getElementById("jobTitle").value || "Untitled Position";
+    document.getElementById("pDept").innerText = document.getElementById("department").value;
+    document.getElementById("pLoc").innerText = document.getElementById("location").value || "Not Specified";
+    document.getElementById("pType").innerText = document.getElementById("employmentType").value;
+    document.getElementById("pSal").innerText = salaryRange.value + " LPA";
+    document.getElementById("pExp").innerText = document.getElementById("experience").value;
+    document.getElementById("pDesc").innerText = document.getElementById("jobDescription").value;
+    document.getElementById("pElig").innerText = document.getElementById("eligibility").value;
+
+    const pSkills = document.getElementById("pSkills");
+    pSkills.innerHTML = "";
+
+    document.querySelectorAll(".tag").forEach(tag => {
+        const span = document.createElement("span");
+        span.className = "tag";
+        span.innerText = tag.innerText;
+        pSkills.appendChild(span);
+    });
+
+    openModal();
+}
+
+
+
+async function submitJob(){
+    const email = localStorage.getItem("userEmail");
+
+    if (!email) {
+        alert("User not logged in");
+        return;
+    }
+
+    const skills = [];
+    document.querySelectorAll(".tag").forEach(tag => {
+        skills.push(tag.innerText);
+    });
+
+    const data = {
+        email: email,
+        job_title: document.getElementById("jobTitle").value,
+        department: document.getElementById("department").value,
+        employment_type: document.getElementById("employmentType").value,
+        location: document.getElementById("location").value,
+        experience: document.getElementById("experience").value,
+        salary: document.getElementById("salaryRange").value,
+        vacancies: document.getElementById("vacancies").value,
+        skills: skills.join(", "),
+        description: document.getElementById("jobDescription").value,
+        eligibility: document.getElementById("eligibility").value,
+        deadline: document.getElementById("deadline").value
+    };
+
+    try {
+        const res = await fetch("http://localhost:3000/post-job", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
+
+        const msg = await res.text();
+        alert(msg);
+
+        closeModal();
+        loadMyJobs(); // refresh jobs
+
+    } catch (err) {
+        console.error(err);
+        alert("Error posting job");
+    }
+}
+
+
+
+async function loadMyJobs() {
+    const email = localStorage.getItem("userEmail");
+
+    if (!email) return;
+
+    try {
+        const res = await fetch(`http://localhost:3000/my-jobs/${email}`);
+        const jobs = await res.json();
+
+        const container = document.getElementById("myJobs");
+        container.innerHTML = "";
+
+        jobs.forEach(job => {
+            const div = document.createElement("div");
+            div.style.border = "1px solid var(--border)";
+            div.style.borderRadius = "10px";
+            div.style.padding = "15px";
+            div.style.marginTop = "10px";
+            div.style.background = "#fff";
+
+            div.innerHTML = `
+                <h3>${job.job_title}</h3>
+                <p style="font-size:13px; color:gray;">
+                    ${job.location} | ${job.salary} LPA | ${job.experience}
+                </p>
+                <button onclick="deleteJob(${job.id})" style="margin-top:10px; padding:6px 12px; cursor:pointer;">
+                    Delete
+                </button>
+            `;
+
+            container.appendChild(div);
+        });
+
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+
+
+async function deleteJob(id) {
+    try {
+        const res = await fetch(`http://localhost:3000/delete-job/${id}`, {
+            method: "DELETE"
+        });
+
+        const msg = await res.text();
+        alert(msg);
+
+        loadMyJobs();
+
+    } catch (err) {
+        console.error(err);
+        alert("Error deleting job");
+    }
+}
+
+
+window.onload = loadMyJobs;
+
+</script>
+
+</body>
+</html>

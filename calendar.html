@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar | HireStream</title>
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --bg-body: #f8fafc;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+
+        body { display: flex; background: var(--bg-body); min-height: 100vh; }
+
+        .sidebar {
+            width: 260px;
+            background: #fff;
+            border-right: 1px solid var(--border);
+            padding: 30px 20px;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .sidebar h2 { color: var(--primary); margin-bottom: 30px; }
+
+        .sidebar a {
+            display: block;
+            padding: 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-muted);
+        }
+
+        .sidebar a.active {
+            background: #eff6ff;
+            color: var(--primary);
+        }
+
+        .main {
+            margin-left: 260px;
+            padding: 40px;
+            width: 100%;
+             background: linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.8)), 
+                        url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=2000');
+            background-size: cover;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 10px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        td, th {
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+        }
+
+        .bg-green { background: #ecfdf5; color: green; }
+        .bg-orange { background: #fffbeb; color: orange; }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>HireStream</h2>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="applicants.html">Applicants</a>
+    <a href="calendar.html" class="active">Calendar</a>
+</div>
+
+<div class="main">
+    <h1>Recruitment Calendar</h1>
+
+    <div class="card">
+        <h3>Add Event</h3>
+
+        <form id="eventForm">
+            <input type="text" id="eventName" placeholder="Event Name" required>
+            <input type="date" id="eventDate" required>
+
+            <select id="eventStatus">
+                <option value="Confirmed">Confirmed</option>
+                <option value="Pending">Pending</option>
+            </select>
+
+            <select id="jobSelect" required>
+                <option value="">Select Job</option>
+            </select>
+
+            <button type="submit">Add Event</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Events</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Event</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+const tableBody = document.getElementById("tableBody");
+const eventForm = document.getElementById("eventForm");
+
+
+
+async function loadJobs() {
+    const email = localStorage.getItem("userEmail");
+
+    try {
+        const res = await fetch(`http://localhost:3000/my-jobs/${email}`);
+        const jobs = await res.json();
+
+        const select = document.getElementById("jobSelect");
+        select.innerHTML = '<option value="">Select Job</option>';
+
+        jobs.forEach(job => {
+            select.innerHTML += `
+                <option value="${job.id}">
+                    ${job.job_title}
+                </option>
+            `;
+        });
+
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+
+
+async function loadEvents() {
+    const email = localStorage.getItem("userEmail");
+
+    try {
+        const res = await fetch(`http://localhost:3000/events/${email}`);
+        const events = await res.json();
+
+        tableBody.innerHTML = "";
+
+        if (events.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="3">No events found</td>
+                </tr>
+            `;
+            return;
+        }
+
+        events.forEach(event => {
+            addEvent(event.event_name, event.event_date, event.status);
+        });
+
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+
+
+function addEvent(name, date, status) {
+    let row = tableBody.insertRow();
+
+    const badgeClass = status === "Confirmed" ? "bg-green" : "bg-orange";
+
+    row.innerHTML = `
+        <td>${name}</td>
+        <td>${formatDate(date)}</td>
+        <td><span class="badge ${badgeClass}">${status}</span></td>
+    `;
+}
+
+
+
+function formatDate(dateStr) {
+    return new Date(dateStr).toLocaleDateString();
+}
+
+
+
+eventForm.addEventListener("submit", async function(e){
+    e.preventDefault();
+
+    const email = localStorage.getItem("userEmail");
+
+    const data = {
+        email: email,
+        job_id: document.getElementById("jobSelect").value,
+        event_name: document.getElementById("eventName").value,
+        event_date: document.getElementById("eventDate").value,
+        status: document.getElementById("eventStatus").value
+    };
+
+    try {
+        const res = await fetch("http://localhost:3000/add-event", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
+
+        const msg = await res.text();
+        alert(msg);
+
+        eventForm.reset();
+        loadEvents();
+
+    } catch (err) {
+        console.error(err);
+        alert("Error adding event");
+    }
+});
+
+window.onload = () => {
+    loadJobs();
+    loadEvents();
+};
+</script>
+
+</body>
+</html>

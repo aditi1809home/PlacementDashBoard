@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | HireStream</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            background: #f8fafc; 
+            margin: 0; 
+        }
+        
+        .register-container {
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+        }
+
+        .register-card {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .register-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .register-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #111827;
+            letter-spacing: -0.025em;
+        }
+
+        .register-header p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .register-btn {
+            width: 100%;
+            padding: 12px;
+            font-size: 15px;
+            margin-top: 10px;
+        }
+
+        .login-link {
+            display: block;
+            text-align: center;
+            margin-top: 24px;
+            font-size: 13px;
+            color: var(--text-muted);
+            text-decoration: none;
+        }
+
+        .login-link a {
+            color: var(--primary);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .email-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .email-row button {
+            padding: 10px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="register-container">
+    <div class="register-card">
+        <div class="register-header">
+            <h2>Create an Account</h2>
+            <p>Join the HireStream placement network</p>
+        </div>
+
+        <form id="registerForm">
+            <div class="form-group">
+                <label>Registering As</label>
+                <select id="regRole" required>
+                    <option value="student">Student</option>
+                    <option value="company">Company Recruiter</option>
+                    <option value="faculty">Department Coordinator</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>First Name</label>
+                    <input type="text" id="first_name" placeholder="John" required>
+                </div>
+                <div class="form-group">
+                    <label>Last Name</label>
+                    <input type="text" id="last_name" placeholder="Doe" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Institutional Email</label>
+                <div class="email-row">
+                    <input type="email" id="email" placeholder="name@smvdu.ac.in" required>
+                    <button type="button" onclick="sendOTP()">Send OTP</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Enter OTP</label>
+                <input type="text" id="otp" placeholder="Enter OTP" required>
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="Min. 8 characters" required>
+            </div>
+
+            <button type="submit" class="btn register-btn">Create Account</button>
+        </form>
+
+        <a href="login.html" class="login-link">Already have an account? </a>
+        <a href="index.html" class="login-link" style="margin-top: 10px; font-size: 12px;">← Back to Welcome Page</a>
+    </div>
+</div>
+
+<script>
+
+async function sendOTP() {
+    const email = document.getElementById("email").value;
+
+    if (!email) {
+        alert("Enter email first");
+        return;
+    }
+
+    try {
+        const res = await fetch("http://localhost:3000/send-otp", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ email })
+        });
+
+        const msg = await res.text();
+        alert(msg);
+
+    } catch (err) {
+        console.error(err);
+        alert("Error sending OTP");
+    }
+}
+
+
+
+document.getElementById("registerForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const data = {
+        role: document.getElementById("regRole").value,
+        first_name: document.getElementById("first_name").value,
+        last_name: document.getElementById("last_name").value,
+        email: document.getElementById("email").value,
+        password: document.getElementById("password").value,
+        otp: document.getElementById("otp").value
+    };
+
+    try {
+        const response = await fetch("http://localhost:3000/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.text();
+        alert(result);
+
+        if (response.ok) {
+            window.location.href = "login.html";
+        }
+
+    } catch (error) {
+        console.error(error);
+        alert("Error connecting to server");
+    }
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Database | HireStream</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg-body: #f8fafc;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --white: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { display: flex; background: var(--bg-body); min-height: 100vh; }
+
+        /* Sidebar (Reused) */
+        .sidebar { width: 260px; background: var(--white); border-right: 1px solid var(--border); padding: 30px 20px; position: fixed; height: 100vh; }
+        .sidebar h2 { color: var(--primary); margin-bottom: 30px; font-size: 1.5rem; font-weight: 800; }
+        .sidebar a { text-decoration: none; color: var(--text-muted); padding: 12px 16px; border-radius: 8px; display: block; font-size: 14px; margin-bottom: 4px; }
+        .sidebar a.active { background: #eff6ff; color: var(--primary); font-weight: 600; }
+
+        
+        .main { flex-grow: 1; margin-left: 260px; padding: 40px; background: linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.8)), 
+                        url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=2000'); }
+        
+        
+        .filter-card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            margin-bottom: 24px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        input, select {
+            padding: 10px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        #studentSearch { flex-grow: 1; }
+
+        
+        .card { background: var(--white); border-radius: 16px; border: 1px solid var(--border); overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; background: #f8fafc; padding: 16px; font-size: 12px; color: var(--text-muted); text-transform: uppercase; border-bottom: 1px solid var(--border); }
+        td { padding: 16px; font-size: 14px; border-bottom: 1px solid #f8fafc; }
+
+        .btn-view { padding: 6px 12px; background: var(--primary); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; }
+        .notify-btn {
+    margin-top: 20px;
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.3);
+    transition: all 0.25s ease;
+}
+
+.notify-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(37, 99, 235, 0.4);
+}
+
+.notify-btn:active {
+    transform: scale(0.97);
+}
+
+.notify-btn:disabled {
+    background: #cbd5f5;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+.notify-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>HireStream</h2>
+    <a href="admin.html">Dashboard</a>
+    <a href="students.html" class="active">Student Database</a>
+    <a href="verifications.html">Verifications Vault</a>
+    <a href="tp-communication.html">Communication</a>
+    
+</div>
+
+<div class="main">
+    <h1>Student Database</h1>
+    <p style="color: var(--text-muted); margin-bottom: 24px;">View and manage all registered student profiles.</p>
+
+    <div class="filter-card">
+        <input type="text" id="studentSearch" placeholder="Search by Name or Roll Number..." onkeyup="filterStudents()">
+        <select id="deptFilter" onchange="filterStudents()">
+            <option value="">All Departments</option>
+            <option value="CSE">CSE</option>
+            <option value="ECE">ECE</option>
+            <option value="ME">Mechanical</option>
+        </select>
+        <select id="cgpaFilter" onchange="filterStudents()">
+            <option value="0">All CGPA</option>
+            <option value="8">8.0 & Above</option>
+            <option value="9">9.0 & Above</option>
+        </select>
+        <select id="backlogFilter" onchange="filterStudents()">
+            <option value="999">All Backlogs</option>
+            <option value="0">No Backlogs</option>
+            <option value="1">≤ 1</option>
+            <option value="2">≤ 2</option>
+        </select>
+    </div>
+
+    <div class="card">
+        <select id="jobSelect">
+            <option value="">Select Job</option>
+        </select>
+        <table id="studentTable">
+            <thead>
+                <tr>
+                    <th>Roll No</th>
+                    <th>Name</th>
+                    <th>Branch</th>
+                    <th>CGPA</th>
+                    <th>Backlogs</th>
+                    <th>Action</th>
+                    <th>Select</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+    <div class="notify-container">
+        <button class="notify-btn" onclick="notifyStudents()">Notify Selected</button>
+    </div>
+</div>
+
+<script>
+
+/* ================= LOAD + FILTER ================= */
+
+
+async function loadJobs() {
+    const res = await fetch("http://localhost:3000/jobs");
+    const jobs = await res.json();
+
+    const select = document.getElementById("jobSelect");
+
+    jobs.forEach(job => {
+        select.innerHTML += `
+            <option value="${job.id}">
+                ${job.job_title}
+            </option>
+        `;
+    });
+}
+
+async function filterStudents() {
+    const search = document.getElementById("studentSearch").value;
+    const branch = document.getElementById("deptFilter").value;
+    const cgpa = document.getElementById("cgpaFilter").value;
+    const backlog = document.getElementById("backlogFilter").value;
+
+    try {
+        const res = await fetch(
+            `http://localhost:3000/filter-students?min_cgpa=${cgpa}&max_backlog=${backlog}&branch=${branch}`
+        );
+
+        const data = await res.json();
+        renderStudents(data, search);
+
+    } catch (err) {
+        console.error(err);
+        alert("Error fetching students");
+    }
+}
+function toggleNotifyButton() {
+    const selected = document.querySelectorAll("input[type='checkbox']:checked").length;
+    const btn = document.querySelector(".notify-btn");
+
+    btn.disabled = selected === 0;
+}
+
+// run when checkbox changes
+document.addEventListener("change", (e) => {
+    if (e.target.type === "checkbox") {
+        toggleNotifyButton();
+    }
+});
+
+// initial state
+
+function renderStudents(data, search = "") {
+    const tbody = document.querySelector("#studentTable tbody");
+    tbody.innerHTML = "";
+
+    if (data.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" style="text-align:center;">
+                    No students match criteria
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    data.forEach(s => {
+        if (
+            search &&
+            !s.name.toLowerCase().includes(search.toLowerCase()) &&
+            !s.roll_no.toLowerCase().includes(search.toLowerCase())
+        ) return;
+
+        tbody.innerHTML += `
+            <tr>
+                <td>${s.roll_no}</td>
+                <td><strong>${s.name}</strong></td>
+                <td>${s.branch}</td>
+                <td>${s.cgpa}</td>
+                <td>${s.backlog}</td>
+                <td>
+                    <button class="btn-view">View</button>
+                </td>
+                <td>
+                    <input type="checkbox" value="${s.email}">
+                </td>
+            </tr>
+        `;
+    });
+}
+
+
+function getSelectedStudents() {
+    let selected = [];
+
+    document.querySelectorAll("input[type='checkbox']:checked")
+        .forEach(cb => selected.push(cb.value));
+
+    return selected;
+}
+
+async function notifyStudents() {
+    const emails = getSelectedStudents();
+    const job_id = document.getElementById("jobSelect").value;
+
+    if (emails.length === 0) {
+        alert("Select at least one student");
+        return;
+    }
+
+    if (!job_id) {
+        alert("Please select a job");
+        return;
+    }
+
+    try {
+        await fetch("http://localhost:3000/notify-selected", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                emails,
+                job_id,
+                message: "You are eligible for this job!"
+            })
+        });
+
+        alert("Notification sent + eligibility granted!");
+
+    } catch (err) {
+        console.error(err);
+        alert("Error sending notification");
+    }
+}
+
+window.onload = () => {
+    filterStudents();
+    loadJobs();
+    setTimeout(toggleNotifyButton, 500);
+};
+
+</script>
+</body>
+</html>

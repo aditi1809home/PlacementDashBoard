@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HireStream | Student Dashboard</title>
+
+<style>
+:root {
+    --primary: #2563eb;
+    --bg: #f8fafc;
+    --border: #e2e8f0;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --white: #ffffff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    display: flex;
+    background: var(--bg);
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 260px;
+    background: var(--white);
+    border-right: 1px solid var(--border);
+    padding: 30px 20px;
+    height: 100vh;
+}
+
+.sidebar h2 {
+    color: var(--primary);
+    margin-bottom: 30px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 12px;
+    border-radius: 8px;
+    color: var(--text-muted);
+    text-decoration: none;
+    margin-bottom: 8px;
+    cursor: pointer;
+}
+
+.sidebar a.active,
+.sidebar a:hover {
+    background: #eff6ff;
+    color: var(--primary);
+    font-weight: 600;
+}
+
+/* MAIN */
+.main {
+    flex: 1;
+    padding: 30px;
+    background: linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.8)), 
+                        url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=2000');
+}
+
+.header {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+/* CARD */
+.card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 15px;
+}
+
+.btn {
+    margin-top: 10px;
+    padding: 8px 16px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.btn:disabled {
+    background: #ccc;
+}
+
+/* GRID */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+}
+
+input {
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+.message {
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 6px;
+}
+
+.success { background: #dcfce7; color: green; }
+.error { background: #fee2e2; color: red; }
+
+.chat-box {
+    height: 300px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+    padding: 15px;
+    border-radius: 12px;
+    background: #f9fafb;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* message bubble */
+.msg {
+    padding: 10px 14px;
+    border-radius: 12px;
+    max-width: 65%;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+/* YOU (right side) */
+.sent {
+    background: #2563eb;
+    color: white;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+}
+
+/* ADMIN (left side) */
+.received {
+    background: #e2e8f0;
+    color: #1e293b;
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>HireStream</h2>
+    <a onclick="loadSection('jobs', this)" class="active">Jobs</a>
+    <a onclick="loadSection('applications', this)">Applications</a>
+    <a onclick="loadSection('offers', this)">Offers</a>
+    <a onclick="loadSection('events', this)">Events</a>
+    <a onclick="loadSection('chat', this)">Chat</a>
+    <a onclick="loadSection('profile', this)">Profile</a>
+</div>
+
+<div class="main">
+    <div class="header" id="pageTitle">Jobs</div>
+    <div id="content"></div>
+    <div id="msgBox"></div>
+</div>
+
+<script>
+    
+let studentName = "";
+const email = localStorage.getItem("userEmail");
+
+/* MESSAGE UI */
+function showMessage(text, type="success") {
+    const box = document.getElementById("msgBox");
+    box.innerHTML = `<div class="message ${type}">${text}</div>`;
+    setTimeout(() => box.innerHTML = "", 3000);
+}
+
+/* NAVIGATION */
+async function loadSection(section, el) {
+
+    document.querySelectorAll(".sidebar a").forEach(a => a.classList.remove("active"));
+    if (el) el.classList.add("active");
+
+    document.getElementById("pageTitle").innerText = section.toUpperCase();
+
+    if (section === "jobs") loadJobs();
+    if (section === "applications") loadApplications();
+    if (section === "offers") loadOffers();
+    if (section === "events") loadEvents();
+    if (section === "chat") loadChat();
+    if (section === "profile") loadProfile();
+}
+
+/* JOBS */
+async function loadJobs() {
+    const container = document.getElementById("content");
+    container.innerHTML = "Loading jobs...";
+
+    const jobs = await fetch("http://localhost:3000/jobs").then(r => r.json());
+    const eligible = await fetch(`http://localhost:3000/eligible-jobs/${email}`).then(r => r.json());
+
+    container.innerHTML = "";
+
+    jobs.forEach(job => {
+        const allowed = eligible.includes(job.id);
+
+        container.innerHTML += `
+        <div class="card">
+            <h3>${job.job_title}</h3>
+            <p>${job.location}</p>
+
+            <input type="file" id="resume-${job.id}">
+
+            <button class="btn"
+                ${!allowed ? "disabled" : ""}
+                onclick="applyJob(${job.id})">
+                ${allowed ? "Apply" : "Not Eligible"}
+            </button>
+        </div>`;
+    });
+}
+
+async function applyJob(jobId) {
+    const file = document.getElementById(`resume-${jobId}`).files[0];
+
+    if (!file) {
+        return showMessage("Upload resume first", "error");
+    }
+
+    const formData = new FormData();
+    formData.append("email", email);
+    formData.append("name", studentName); 
+    formData.append("job_id", jobId);
+    formData.append("resume", file);
+
+    const res = await fetch("http://localhost:3000/apply-job", {
+        method: "POST",
+        body: formData
+    });
+
+    const msg = await res.text();
+    showMessage(msg);
+}
+
+/* APPLICATIONS */
+async function loadApplications() {
+    const data = await fetch(`http://localhost:3000/my-applications/${email}`).then(r => r.json());
+
+    document.getElementById("content").innerHTML = data.map(a => `
+        <div class="card">
+            <h3>${a.job_title}</h3>
+            <p>Status: ${a.status}</p>
+        </div>
+    `).join("");
+}
+
+/* OFFERS */
+async function loadOffers() {
+    const data = await fetch(`http://localhost:3000/student-offers/${email}`).then(r => r.json());
+
+    document.getElementById("content").innerHTML = data.map(o => `
+        <div class="card">
+            <h3>${o.job_title}</h3>
+            <p>Salary: ${o.salary}</p>
+        </div>
+    `).join("");
+}
+
+/* EVENTS */
+async function loadEvents() {
+    const data = await fetch("http://localhost:3000/events").then(r => r.json());
+
+    document.getElementById("content").innerHTML = data.map(e => `
+        <div class="card">
+            <h3>${e.event_name}</h3>
+            <p>${e.event_date}</p>
+        </div>
+    `).join("");
+}
+
+/* CHAT */
+function loadChat() {
+    document.getElementById("content").innerHTML = `
+        <div class="card">
+            <div class="chat-box" id="chatBox"></div>
+            <input id="msg">
+            <button class="btn" onclick="sendMsg()">Send</button>
+        </div>
+    `;
+    loadMessages();
+}
+
+async function loadMessages() {
+    const data = await fetch(`http://localhost:3000/messages/${email}/admin@hirestream.com`).then(r => r.json());
+
+    const box = document.getElementById("chatBox");
+    box.innerHTML = data.map(m => {
+        const isMe = m.sender_email === email;
+
+        return `
+            <div class="msg ${isMe ? 'sent' : 'received'}">
+                ${m.message}
+            </div>
+        `;
+    }).join("");
+
+    box.scrollTop = box.scrollHeight;
+}
+
+async function sendMsg() {
+    const msg = document.getElementById("msg").value;
+
+    await fetch("http://localhost:3000/messages/send", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            sender_email: email,
+            receiver_email: "admin@hirestream.com",
+            message: msg,
+            sender_role: "student"
+        })
+    });
+
+    document.getElementById("msg").value = "";
+    loadMessages();
+}
+
+/* PROFILE */
+async function loadProfile() {
+    const data = await fetch(`http://localhost:3000/student/profile/${email}`).then(r => r.json());
+
+    document.getElementById("content").innerHTML = `
+    <div class="card">
+        <input id="name" value="${data.name || ''}" placeholder="Name">
+        <input id="roll_no" value="${data.roll_no || ''}" placeholder="Roll No">
+        <input id="branch" value="${data.branch || ''}" placeholder="Branch">
+        <input id="cgpa" value="${data.cgpa || ''}" placeholder="CGPA">
+        <input id="backlog" value="${data.backlog || ''}" placeholder="Backlogs">
+        <input id="phone" value="${data.phone || ''}" placeholder="Phone">
+        <input id="skills" value="${data.skills || ''}" placeholder="Skills">
+        <button class="btn" onclick="updateProfile()">Save</button>
+    </div>`;
+}
+
+async function updateProfile() {
+    const body = {
+        email,
+        name: document.getElementById("name").value,
+        roll_no: document.getElementById("roll_no").value,
+        branch: document.getElementById("branch").value,
+        cgpa: document.getElementById("cgpa").value,
+        backlog: document.getElementById("backlog").value,
+        phone: document.getElementById("phone").value,
+        skills: document.getElementById("skills").value
+    };
+
+    await fetch("http://localhost:3000/student/profile", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(body)
+    });
+
+    showMessage("Profile Updated");
+}
+async function loadStudentName() {
+    try {
+        const res = await fetch(`http://localhost:3000/student/profile/${email}`);
+        const data = await res.json();
+
+        studentName = data.name || "";  // store globally
+
+    } catch (err) {
+        console.error("Error fetching student name", err);
+    }
+}
+
+window.onload = async () => {
+    await loadStudentName();
+    loadSection("jobs");
+};
+
+</script>
+
+</body>
+</html>

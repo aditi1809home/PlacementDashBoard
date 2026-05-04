@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verification Vault | HireStream</title>
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg-body: #f8fafc;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            display: flex;
+            background: var(--bg-body);
+            min-height: 100vh;
+        }
+
+      
+        .sidebar {
+            width: 260px;
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            padding: 30px 20px;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .sidebar h2 {
+            color: var(--primary);
+            margin-bottom: 30px;
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .sidebar a {
+            text-decoration: none;
+            color: var(--text-muted);
+            padding: 12px 16px;
+            border-radius: 8px;
+            display: block;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .sidebar a.active {
+            background: #eff6ff;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+       
+        .main {
+            flex-grow: 1;
+            margin-left: 260px;
+            padding: 40px;
+            background: linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.8)), 
+                        url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=2000');
+        }
+
+        .main h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+        }
+
+       
+        .verification-container {
+            max-width: 900px;
+        }
+
+        .verification-card {
+            background: var(--white);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            padding: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            transition: 0.2s;
+        }
+
+        .verification-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .info h3 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .info p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+       
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-approve {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-reject {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+
+        
+        .empty-card {
+            text-align: center;
+            padding: 30px;
+            border-radius: 12px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+
+<body>
+
+
+<div class="sidebar">
+    <h2>HireStream</h2>
+    <a href="admin.html">Dashboard</a>
+    <a href="students.html">Student Database</a>
+    <a href="verification.html" class="active">Verification Vault</a>
+    <a href="tp-communication.html">Communication</a>
+</div>
+
+
+<div class="main">
+    <h1>Verification Vault</h1>
+    <p class="subtitle">Approve or reject new registrations (students & recruiters).</p>
+
+    <div id="verificationList" class="verification-container"></div>
+</div>
+
+
+<script>
+
+
+async function loadPendingUsers() {
+    try {
+        const res = await fetch("http://localhost:3000/pending-users");
+        const data = await res.json();
+
+        const container = document.getElementById("verificationList");
+
+        container.innerHTML = `<h3 style="margin-bottom:20px;">Pending Verifications</h3>`;
+
+        if (!Array.isArray(data) || data.length === 0) {
+            container.innerHTML += `
+                <div class="empty-card">
+                    No pending verifications 
+                </div>
+            `;
+            return;
+        }
+
+        data.forEach(user => {
+            let roleColor = "#64748b";
+
+            if(user.Role === "student") roleColor = "#2563eb";
+            if(user.Role === "company") roleColor = "#10b981";
+            if(user.Role === "faculty") roleColor = "#f59e0b";
+
+            container.innerHTML += `
+                <div class="verification-card">
+                    <div class="info">
+                        <h3>${user.Name}</h3>
+                        <p>
+                            ${user.email} |
+                            Role: <strong style="color:${roleColor}">
+                                ${user.Role.toUpperCase()}
+                            </strong>
+                        </p>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn btn-approve"
+                            onclick="updateStatus('${user.email}', 'approved')">
+                            Approve
+                        </button>
+
+                        <button class="btn btn-reject"
+                            onclick="updateStatus('${user.email}', 'rejected')">
+                            Reject
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+
+    } catch (err) {
+        console.error(err);
+        alert("Error loading users");
+    }
+}
+
+
+async function updateStatus(email, status) {
+    try {
+        const res = await fetch("http://localhost:3000/verify-user", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ email, status })
+        });
+
+        const msg = await res.text();
+        alert(msg);
+
+        loadPendingUsers();
+
+    } catch (err) {
+        console.error(err);
+        alert("Error updating status");
+    }
+}
+
+
+window.onload = () => {
+    loadPendingUsers();
+};
+
+</script>
+
+</body>
+</html>
